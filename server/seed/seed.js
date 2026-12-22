@@ -42,18 +42,7 @@ async function seed() {
   try {
     if (!process.env.MONGO_URI) throw new Error('Please create server/.env and set MONGO_URI.');
     await mongoose.connect(process.env.MONGO_URI);
-    const email = (process.env.ADMIN_EMAIL || 'admin@vayuni.local').toLowerCase().trim();
-    const plainPassword = process.env.ADMIN_PASSWORD || 'VayuniAdmin123!';
-    const existing = await Admin.findOne({ email });
-    if (!existing) {
-      const password = await bcrypt.hash(plainPassword, 12);
-      await Admin.create({ name: 'VAYUNI Admin', email, password, role: 'admin' });
-      console.log(`Admin created for ${email}.`);
-    } else if (process.env.ADMIN_EMAIL || process.env.ADMIN_PASSWORD) {
-      const password = await bcrypt.hash(plainPassword, 12);
-      await Admin.updateOne({ _id: existing._id }, { $set: { password } });
-      console.log(`Admin credentials updated for ${email}.`);
-    } else console.log('Admin already exists; unchanged.');
+
 
     // Replace only the starter seed set when the database is empty. Existing admin-managed data is preserved.
     if (await Resource.countDocuments() === 0) {
